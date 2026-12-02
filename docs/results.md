@@ -24,3 +24,8 @@ Moderate has 2 subjects in the entire dataset (1 in test), so its row is not rel
 ![training curves](figures/training_curves.png)
 ![Grad-CAM examples](figures/gradcam_examples.png)
 ![dataset overview](figures/dataset_overview.png)
+
+## Dashboard
+
+![dashboard result](figures/dashboard_screen.png)
+![dashboard metrics](figures/dashboard_metrics.png)
