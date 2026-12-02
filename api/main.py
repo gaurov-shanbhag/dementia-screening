@@ -11,18 +11,22 @@ from matplotlib import cm
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
-from train_baseline import make_model, prep, C  # noqa: E402
+from train_baseline import make_model, prep, to_reported, C  # noqa: E402
 from gradcam import GradCAM  # noqa: E402
 
-LABELS = ["NonDemented", "Very Mild", "Mild", "Moderate"]
+LABELS = ["NonDemented", "Very Mild", "Mild-Moderate"]
 SIZE = 128
 app = FastAPI(title="Dementia Screening from Brain MRI", version="1.0")
 _model = None
+_cam = None
 
 def model():
     global _model
     if _model is None:
-        m = make_model(); m.load_state_dict(torch.load(os.path.join(ROOT, "models", "baseline_resnet18.pt"), map_location="cpu")); _model = m.eval()
+        cfg = json.load(open(os.path.join(ROOT, "docs", "baseline_results.json")))
+        m = make_model(cfg.get("n_out", 3), cfg.get("arch", "resnet18"))
+        m.load_state_dict(torch.load(os.path.join(ROOT, "models", "baseline_resnet18.pt"), map_location="cpu")); _model = m.eval()
+        global _cam; _cam = GradCAM(_model)
     return _model
 
 def to_png_b64(arr):
@@ -47,12 +51,16 @@ async def predict(file: UploadFile = File(...)):
         raise HTTPException(400, "Could not read the image. Upload a PNG or JPG brain MRI slice.")
     g = np.asarray(im, dtype=np.uint8)
     x = prep(g[None])
-    probs, cam, t = GradCAM(model())(x)
+    model(); probs, _, _ = _cam(x)
+    rep = to_reported(probs[None])[0]; t = int(rep.argmax())
+    # Grad-CAM for the logit of the reported class (for a 4-output model, the stronger of Mild / Moderate)
+    tgt = t if len(probs) == len(rep) or t < 2 else 2 + int(np.argmax(probs[2:]))
+    probs, cam, _ = _cam(x, tgt); probs = rep
     heat = (cm.jet(cam)[..., :3] * 255).astype(np.uint8)
     base = np.stack([g] * 3, -1).astype(float)
     overlay = (0.55 * base + 0.45 * heat).clip(0, 255).astype(np.uint8)
     return {"prediction": LABELS[t], "confidence": float(probs[t]),
-            "probabilities": {LABELS[i]: float(probs[i]) for i in range(4)},
+            "probabilities": {LABELS[i]: float(probs[i]) for i in range(len(LABELS))},
             "impaired_probability": float(1 - probs[0]),
             "heatmap_png_base64": to_png_b64(overlay), "input_png_base64": to_png_b64(g),
             "disclaimer": "Screening aid, not a diagnosis."}

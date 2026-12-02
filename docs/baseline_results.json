@@ -1,4 +1,81 @@
 {
+  "test_slice": {
+    "accuracy": 0.7705128205128206,
+    "macro_f1": 0.5862174375332271,
+    "confusion": [
+      [
+        508,
+        71,
+        21
+      ],
+      [
+        30,
+        66,
+        24
+      ],
+      [
+        2,
+        31,
+        27
+      ]
+    ],
+    "report": {
+      "NonDemented": {
+        "precision": 0.9407407407407408,
+        "recall": 0.8466666666666667,
+        "f1-score": 0.8912280701754386,
+        "support": 600.0
+      },
+      "VeryMild": {
+        "precision": 0.39285714285714285,
+        "recall": 0.55,
+        "f1-score": 0.4583333333333333,
+        "support": 120.0
+      },
+      "Mild-Moderate": {
+        "precision": 0.375,
+        "recall": 0.45,
+        "f1-score": 0.4090909090909091,
+        "support": 60.0
+      },
+      "accuracy": 0.7705128205128206,
+      "macro avg": {
+        "precision": 0.5695326278659613,
+        "recall": 0.6155555555555555,
+        "f1-score": 0.5862174375332271,
+        "support": 780.0
+      },
+      "weighted avg": {
+        "precision": 0.8129324379324379,
+        "recall": 0.7705128205128206,
+        "f1-score": 0.7875414059624585,
+        "support": 780.0
+      }
+    },
+    "binary_auc_impaired_vs_non": 0.9134444444444445
+  },
+  "test_subject": {
+    "n": 62,
+    "accuracy": 0.7903225806451613,
+    "binary_auc": 0.9418439716312057,
+    "confusion": [
+      [
+        40,
+        7,
+        0
+      ],
+      [
+        2,
+        7,
+        1
+      ],
+      [
+        0,
+        3,
+        2
+      ]
+    ]
+  },
   "history": [
     {
       "epoch": 1,
@@ -36,106 +113,12 @@
       "secs": 222.1060597896576
     }
   ],
-  "best_val_macro_f1": 0.5873949256100286,
-  "test_slice": {
-    "accuracy": 0.7589743589743589,
-    "macro_f1_present": 0.5368693050455596,
-    "confusion": [
-      [
-        508,
-        75,
-        16,
-        1
-      ],
-      [
-        30,
-        71,
-        18,
-        1
-      ],
-      [
-        2,
-        33,
-        13,
-        0
-      ],
-      [
-        0,
-        2,
-        10,
-        0
-      ]
-    ],
-    "report": {
-      "NonDemented": {
-        "precision": 0.9407407407407408,
-        "recall": 0.8466666666666667,
-        "f1-score": 0.8912280701754386,
-        "support": 600.0
-      },
-      "VeryMild": {
-        "precision": 0.39226519337016574,
-        "recall": 0.5916666666666667,
-        "f1-score": 0.4717607973421927,
-        "support": 120.0
-      },
-      "Mild": {
-        "precision": 0.22807017543859648,
-        "recall": 0.2708333333333333,
-        "f1-score": 0.24761904761904763,
-        "support": 48.0
-      },
-      "Moderate": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1-score": 0.0,
-        "support": 12.0
-      },
-      "accuracy": 0.7589743589743589,
-      "macro avg": {
-        "precision": 0.39026902738737573,
-        "recall": 0.4272916666666667,
-        "f1-score": 0.4026519787841697,
-        "support": 780.0
-      },
-      "weighted avg": {
-        "precision": 0.7980303026537396,
-        "recall": 0.7589743589743589,
-        "f1-score": 0.7733767334256929,
-        "support": 780.0
-      }
-    },
-    "binary_auc_impaired_vs_non": 0.9134444444444445
-  },
-  "test_subject": {
-    "n": 62,
-    "accuracy": 0.7741935483870968,
-    "binary_auc": 0.9418439716312057,
-    "confusion": [
-      [
-        40,
-        7,
-        0,
-        0
-      ],
-      [
-        2,
-        8,
-        0,
-        0
-      ],
-      [
-        0,
-        4,
-        0,
-        0
-      ],
-      [
-        0,
-        0,
-        1,
-        0
-      ]
-    ]
-  }
+  "n_out": 4,
+  "arch": "resnet18",
+  "model_file": "models/baseline_resnet18.pt",
+  "classes": [
+    "NonDemented",
+    "VeryMild",
+    "Mild-Moderate"
+  ]
 }

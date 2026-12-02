@@ -49,14 +49,17 @@ def split_subjects(label, seed=0):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", default="data/raw"); ap.add_argument("--out", default="data/subset.npz")
-    ap.add_argument("--per-scan", type=int, default=12); ap.add_argument("--size", type=int, default=128)
+    ap.add_argument("--per-scan", type=int, default=12); ap.add_argument("--train-impaired-per-scan", type=int, default=None, help="more slices per scan for impaired subjects in train only"); ap.add_argument("--size", type=int, default=128)
     a = ap.parse_args()
     scans, label = index(a.raw)
     split = split_subjects(label)
     X = {k: [] for k in ("train", "val", "test")}; Y = {k: [] for k in X}; G = {k: [] for k in X}
     for (subj, mr), sl in sorted(scans.items()):
         keys = sorted(sl)
-        idx = np.linspace(0, len(keys) - 1, min(a.per_scan, len(keys))).round().astype(int)
+        n = a.per_scan
+        if a.train_impaired_per_scan and split[subj] == "train" and label[subj] > 0:
+            n = a.train_impaired_per_scan
+        idx = np.linspace(0, len(keys) - 1, min(n, len(keys))).round().astype(int)
         for i in sorted(set(idx)):
             im = Image.open(sl[keys[i]]).convert("L").resize((a.size, a.size), Image.BILINEAR)
             X[split[subj]].append(np.asarray(im, dtype=np.uint8)); Y[split[subj]].append(label[subj]); G[split[subj]].append(subj)

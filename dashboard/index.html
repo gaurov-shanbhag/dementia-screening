@@ -46,9 +46,9 @@ async function send(file){if(!file)return;drop.textContent='Analysing...';const 
  $('bars').innerHTML=Object.entries(d.probabilities).map(([k,v])=>`<div class="bar"><span>${k}</span><div class="track"><div class="fill" style="width:${v*100}%"></div></div><span>${(v*100).toFixed(1)}%</span></div>`).join('')}
 async function loadMetrics(){const r=await fetch('/metrics');if(!r.ok){$('m').textContent='No metrics yet.';return}const d=await r.json(),s=d.test_slice,u=d.test_subject,L=d.labels;
  const cm=s.confusion.map((row,i)=>`<tr><td>${L[i]}</td>${row.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('');
- const rep=['NonDemented','VeryMild','Mild','Moderate'].map((k,i)=>{const q=s.report[k];return `<tr><td>${L[i]}</td><td>${q.precision.toFixed(2)}</td><td>${q.recall.toFixed(2)}</td><td>${q['f1-score'].toFixed(2)}</td><td>${q.support}</td></tr>`}).join('');
+ const rep=['NonDemented','VeryMild','Mild-Moderate'].map((k,i)=>{const q=s.report[k];return `<tr><td>${L[i]}</td><td>${q.precision.toFixed(2)}</td><td>${q.recall.toFixed(2)}</td><td>${q['f1-score'].toFixed(2)}</td><td>${q.support}</td></tr>`}).join('');
  $('m').innerHTML=`<div class="kpi"><div><b>${(s.accuracy*100).toFixed(1)}%</b>slice accuracy</div><div><b>${s.binary_auc_impaired_vs_non.toFixed(3)}</b>slice ROC-AUC (impaired vs not)</div><div><b>${(u.accuracy*100).toFixed(1)}%</b>subject accuracy (${u.n} subjects)</div><div><b>${u.binary_auc.toFixed(3)}</b>subject ROC-AUC</div></div>
  <h2 style="margin-top:22px">Per-class (slice level)</h2><table><tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1</th><th>Support</th></tr>${rep}</table>
  <h2 style="margin-top:22px">Confusion matrix (rows true, columns predicted)</h2><table><tr><th></th>${L.map(x=>`<th>${x}</th>`).join('')}</tr>${cm}</table>
- <p class="mut">Subject-level split: no subject appears in more than one of train, validation and test. Moderate has only 2 subjects in the dataset, so its figures are not reliable.</p>`}
+ <p class="mut">Subject-level split: no subject appears in more than one of train, validation and test. Mild and Moderate are reported together because the dataset has only 2 Moderate subjects. Mild-Moderate has 5 test subjects, so its figures are noisy.</p>`}
 </script></body></html>
