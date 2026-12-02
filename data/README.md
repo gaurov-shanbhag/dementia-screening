@@ -1,0 +1,19 @@
+# Data
+
+The dataset is not committed to git. Download it from Kaggle:
+
+https://www.kaggle.com/datasets/shreyanmohanty/oasis-alzheimers-detection-multi-class-dataset
+
+With the Kaggle CLI:
+
+```bash
+kaggle datasets download -d shreyanmohanty/oasis-alzheimers-detection-multi-class-dataset -p data/
+unzip data/oasis-alzheimers-detection-multi-class-dataset.zip -d data/
+```
+
+Notes:
+
+- Built from OASIS-1 (416 subjects). Cite Marcus et al., doi:10.1162/jocn.2007.19.9.1498.
+- 4 classes: NonDemented, VeryMild, Mild, Moderate.
+- Keep the patient-level split. Never split by slice: slices from the same patient in both train and test inflate accuracy.
+- Classes are imbalanced; training code uses weighted loss / sampling.
