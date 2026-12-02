@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dementia Screening from Brain MRI</title>
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#14213d;--mut:#5b6b82;--acc:#2563eb;--line:#e3e8ef}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--ink);color:#fff;padding:18px 32px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:18px;margin:0;font-weight:600}nav button{background:none;border:0;color:#cbd5e1;font-size:14px;padding:8px 14px;cursor:pointer;border-radius:6px}
+nav button.on{background:#1f2f57;color:#fff}
+.banner{background:#fff7e6;border-bottom:1px solid #fde4a8;color:#7a5200;padding:9px 32px;font-size:13px}
+main{max-width:1050px;margin:24px auto;padding:0 20px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}
+h2{font-size:15px;margin:0 0 14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+#drop{border:2px dashed #b8c4d6;border-radius:10px;padding:34px;text-align:center;color:var(--mut);cursor:pointer}#drop.over{border-color:var(--acc);background:#eef4ff}
+img{max-width:100%;border-radius:8px;background:#000}.bar{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}.bar span:first-child{width:96px}
+.track{flex:1;height:12px;background:#edf1f6;border-radius:6px;overflow:hidden}.fill{height:100%;background:var(--acc)}
+.big{font-size:26px;font-weight:700}.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;background:#e8efff;color:var(--acc)}
+table{border-collapse:collapse;font-size:13px;width:100%}td,th{border:1px solid var(--line);padding:7px 10px;text-align:right}th:first-child,td:first-child{text-align:left}
+.kpi{display:flex;gap:14px;flex-wrap:wrap}.kpi div{flex:1;min-width:130px;background:#f1f5fb;border-radius:10px;padding:12px}.kpi b{display:block;font-size:22px}
+.mut{color:var(--mut);font-size:12.5px}.hidden{display:none}
+</style></head><body>
+<header><h1>Dementia Screening from Brain MRI</h1><nav><button id="t1" class="on" onclick="tab(1)">Screen a scan</button><button id="t2" onclick="tab(2)">Model metrics</button></nav></header>
+<div class="banner">Screening aid, not a diagnosis. Results must be reviewed by a qualified clinician.</div>
+<main>
+<section id="p1">
+ <div class="card"><h2>Upload an MRI slice</h2>
+  <div id="drop">Drop a brain MRI slice here (PNG or JPG), or click to choose<input id="f" type="file" accept="image/*" hidden></div></div>
+ <div id="res" class="hidden"><div class="grid">
+  <div class="card"><h2>Result</h2><div class="big" id="pred"></div><div class="mut" id="conf"></div><p><span class="pill" id="imp"></span></p><div id="bars"></div></div>
+  <div class="card"><h2>Grad-CAM explanation</h2><div class="grid"><div><img id="orig"><div class="mut">Input</div></div><div><img id="heat"><div class="mut">Regions driving the prediction</div></div></div></div>
+ </div></div>
+</section>
+<section id="p2" class="hidden"><div class="card"><h2>Held-out test performance</h2><div id="m">Loading...</div></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function tab(n){for(const i of [1,2]){$('p'+i).classList.toggle('hidden',i!==n);$('t'+i).classList.toggle('on',i===n)}if(n===2)loadMetrics()}
+const drop=$('drop'),f=$('f');drop.onclick=()=>f.click();
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');send(e.dataTransfer.files[0])};f.onchange=()=>send(f.files[0]);
+async function send(file){if(!file)return;drop.textContent='Analysing...';const fd=new FormData();fd.append('file',file);
+ const r=await fetch('/predict',{method:'POST',body:fd});drop.textContent='Drop another slice, or click to choose';
+ if(!r.ok){alert((await r.json()).detail);return}const d=await r.json();
+ $('res').classList.remove('hidden');$('pred').textContent=d.prediction;$('conf').textContent='Confidence '+(d.confidence*100).toFixed(1)+'%';
+ $('imp').textContent='Probability of impairment: '+(d.impaired_probability*100).toFixed(1)+'%';
+ $('orig').src='data:image/png;base64,'+d.input_png_base64;$('heat').src='data:image/png;base64,'+d.heatmap_png_base64;
+ $('bars').innerHTML=Object.entries(d.probabilities).map(([k,v])=>`<div class="bar"><span>${k}</span><div class="track"><div class="fill" style="width:${v*100}%"></div></div><span>${(v*100).toFixed(1)}%</span></div>`).join('')}
+async function loadMetrics(){const r=await fetch('/metrics');if(!r.ok){$('m').textContent='No metrics yet.';return}const d=await r.json(),s=d.test_slice,u=d.test_subject,L=d.labels;
+ const cm=s.confusion.map((row,i)=>`<tr><td>${L[i]}</td>${row.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('');
+ const rep=['NonDemented','VeryMild','Mild','Moderate'].map((k,i)=>{const q=s.report[k];return `<tr><td>${L[i]}</td><td>${q.precision.toFixed(2)}</td><td>${q.recall.toFixed(2)}</td><td>${q['f1-score'].toFixed(2)}</td><td>${q.support}</td></tr>`}).join('');
+ $('m').innerHTML=`<div class="kpi"><div><b>${(s.accuracy*100).toFixed(1)}%</b>slice accuracy</div><div><b>${s.binary_auc_impaired_vs_non.toFixed(3)}</b>slice ROC-AUC (impaired vs not)</div><div><b>${(u.accuracy*100).toFixed(1)}%</b>subject accuracy (${u.n} subjects)</div><div><b>${u.binary_auc.toFixed(3)}</b>subject ROC-AUC</div></div>
+ <h2 style="margin-top:22px">Per-class (slice level)</h2><table><tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1</th><th>Support</th></tr>${rep}</table>
+ <h2 style="margin-top:22px">Confusion matrix (rows true, columns predicted)</h2><table><tr><th></th>${L.map(x=>`<th>${x}</th>`).join('')}</tr>${cm}</table>
+ <p class="mut">Subject-level split: no subject appears in more than one of train, validation and test. Moderate has only 2 subjects in the dataset, so its figures are not reliable.</p>`}
+</script></body></html>

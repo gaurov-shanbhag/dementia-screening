@@ -1,3 +1,3 @@
-# models
+# Models
 
-Trained weights live here locally and are not committed to git. Record for each checkpoint: date, dataset subset size, backbone, epochs, and held-out test metrics.
+`baseline_resnet18.pt` is the trained ResNet18 checkpoint (best validation epoch). Regenerate it with `python src/train_baseline.py`.

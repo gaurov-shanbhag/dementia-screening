@@ -1,29 +1,10 @@
-# Core ML
 torch
 torchvision
-timm
 scikit-learn
-
-# Data
 numpy
 pandas
 pillow
-opencv-python
-kaggle
-
-# Explainability
-pytorch-grad-cam
-
-# API
+matplotlib
 fastapi
 uvicorn[standard]
 python-multipart
-
-# Notebooks / plots
-jupyter
-matplotlib
-seaborn
-tqdm
-
-# Config
-pyyaml

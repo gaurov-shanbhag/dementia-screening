@@ -1,9 +1,12 @@
-# api
+# API
 
-FastAPI inference service. Takes an MRI image, returns the predicted stage, per-class confidence, and the Grad-CAM heatmap for the dashboard.
-
-Run locally (once a trained model exists in `models/`):
+FastAPI service in `main.py`.
 
 ```bash
-uvicorn api.main:app --reload
+uvicorn api.main:app --port 8000
 ```
+
+- `POST /predict`: multipart image upload. Returns prediction, confidence, per-class probabilities, impairment probability, input image and Grad-CAM overlay (base64 PNG).
+- `GET /metrics`: held-out test metrics from `docs/baseline_results.json`.
+- `GET /health`: liveness check.
+- `GET /`: the dashboard.

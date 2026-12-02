@@ -1,7 +1,5 @@
-# docs
+# Docs
 
-Review notes and decisions:
-
-- Dataset choice and leakage audit notes (why OASIS multi-class over the popular 6,400-image sets).
-- Experiment log: subset sizes, hyperparameters, results.
-- References.
+- `results.md`: test results and figures
+- `baseline_results.json`: raw metrics written by training
+- `figures/`: plots used in the results

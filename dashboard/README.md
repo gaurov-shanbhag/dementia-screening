@@ -1,8 +1,7 @@
-# dashboard
+# Dashboard
 
-Web dashboard (React) for the screening tool:
+Single-page dashboard in `index.html`, served by the API at `/`.
 
-- Upload an MRI scan, see the predicted stage and confidence.
-- Grad-CAM overlay showing the regions behind the prediction.
-- Metrics page with held-out test results.
-- Clear disclaimer on every result: screening aid, not a diagnosis.
+- Screen a scan: upload a slice, see the predicted stage, confidence, class probabilities and the Grad-CAM heatmap.
+- Model metrics: held-out test accuracy, ROC-AUC, per-class precision/recall/F1 and the confusion matrix, all read from the real test results.
+- A screening-aid disclaimer is shown on every page.

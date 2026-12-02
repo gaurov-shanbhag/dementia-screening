@@ -11,6 +11,7 @@ data/*
 !data/README.md
 models/*
 !models/README.md
+!models/baseline_resnet18.pt
 
 # OS / editor
 .DS_Store
