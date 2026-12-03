@@ -1,54 +1,173 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dementia Screening from Brain MRI</title>
+<title>NeuroScreen | Dementia screening from brain MRI</title>
 <style>
-:root{--bg:#f5f7fa;--card:#fff;--ink:#14213d;--mut:#5b6b82;--acc:#2563eb;--line:#e3e8ef}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--ink);color:#fff;padding:18px 32px;display:flex;justify-content:space-between;align-items:center}
-header h1{font-size:18px;margin:0;font-weight:600}nav button{background:none;border:0;color:#cbd5e1;font-size:14px;padding:8px 14px;cursor:pointer;border-radius:6px}
-nav button.on{background:#1f2f57;color:#fff}
-.banner{background:#fff7e6;border-bottom:1px solid #fde4a8;color:#7a5200;padding:9px 32px;font-size:13px}
-main{max-width:1050px;margin:24px auto;padding:0 20px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}
-h2{font-size:15px;margin:0 0 14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
-#drop{border:2px dashed #b8c4d6;border-radius:10px;padding:34px;text-align:center;color:var(--mut);cursor:pointer}#drop.over{border-color:var(--acc);background:#eef4ff}
-img{width:100%;border-radius:8px;background:#000;display:block}.bar{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}.bar span:first-child{width:96px}
-.track{flex:1;height:12px;background:#edf1f6;border-radius:6px;overflow:hidden}.fill{height:100%;background:var(--acc)}
-.big{font-size:26px;font-weight:700}.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;background:#e8efff;color:var(--acc)}
-table{border-collapse:collapse;font-size:13px;width:100%}td,th{border:1px solid var(--line);padding:7px 10px;text-align:right}th:first-child,td:first-child{text-align:left}
-.kpi{display:flex;gap:14px;flex-wrap:wrap}.kpi div{flex:1;min-width:130px;background:#f1f5fb;border-radius:10px;padding:12px;font-size:12.5px;color:var(--mut)}.kpi b{display:block;font-size:24px;color:var(--ink);margin-bottom:2px}
-.mut{color:var(--mut);font-size:12.5px}.hidden{display:none}
-</style></head><body>
-<header><h1>Dementia Screening from Brain MRI</h1><nav><button id="t1" class="on" onclick="tab(1)">Screen a scan</button><button id="t2" onclick="tab(2)">Model metrics</button></nav></header>
-<div class="banner">Screening aid, not a diagnosis. Results must be reviewed by a qualified clinician.</div>
+:root{--bg:#eef1f8;--card:#fff;--ink:#0f1a36;--mut:#62728f;--acc2:#06b6d4;--line:#e3e8f2;
+--c0:#10b981;--c1:#f59e0b;--c2:#ef4444;--side:#0b1230;--sh:0 1px 2px rgba(15,26,54,.05),0 10px 30px rgba(15,26,54,.07)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;display:flex;min-height:100vh}
+aside{width:240px;flex:none;background:var(--side-bg);color:var(--side-mut);border-right:1px solid var(--side-line);padding:22px 16px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:11px;padding:0 6px 24px}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--logo-bg);color:var(--logo-ink);display:grid;place-items:center;box-shadow:var(--logo-sh)}
+.logo svg,aside nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;color:var(--side-ink);font-size:17px;letter-spacing:.2px}.brand small{font-size:11px;color:var(--side-mut)}
+.navlbl{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--side-mut);opacity:.8;padding:0 12px 8px;font-weight:700}
+aside nav button{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-left:3px solid transparent;color:var(--side-mut);font:600 14px inherit;font-family:inherit;padding:11px 12px;cursor:pointer;border-radius:10px;margin-bottom:4px;transition:.15s;text-align:left}
+aside nav svg{width:19px;height:19px;flex:none}
+aside nav button:hover{background:var(--side-hover);color:var(--side-ink)}
+aside nav button.on{background:var(--side-act-bg);color:var(--side-act-ink);border-left-color:var(--side-act-bar);box-shadow:var(--side-act-sh)}
+.side-note{margin-top:auto;font-size:11.5px;line-height:1.55;color:var(--side-mut);background:var(--side-note-bg);border:1px solid var(--side-line);border-radius:12px;padding:12px}
+.side-note b{display:block;color:var(--side-ink);font-size:12px;margin-bottom:4px}
+body{--side-bg:linear-gradient(180deg,#1f2937,#111827);--side-ink:#f9fafb;--side-mut:#9ca3af;--side-line:rgba(255,255,255,.08);--side-hover:rgba(255,255,255,.06);--side-act-bg:rgba(16,185,129,.14);--side-act-ink:#6ee7b7;--side-act-bar:#10b981;--side-act-sh:none;--side-note-bg:rgba(255,255,255,.04);--logo-bg:linear-gradient(135deg,#10b981,#047857);--logo-sh:0 6px 16px rgba(16,185,129,.35);--acc:#059669}
+.wrap{flex:1;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 34px 0;flex-wrap:wrap}
+.top h1{margin:0;font-size:24px;letter-spacing:-.4px}.top p{margin:3px 0 0;color:var(--mut);font-size:13.5px}
+.meta{display:flex;gap:10px;flex-wrap:wrap}.meta span{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:12px;color:var(--mut);box-shadow:var(--sh)}.meta b{color:var(--ink)}
+main{padding:20px 34px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:20px;box-shadow:var(--sh)}
+h2{font-size:12px;margin:0 0 14px;text-transform:uppercase;letter-spacing:.9px;color:var(--mut);font-weight:700;display:flex;align-items:center;gap:8px}
+h2 .n{width:20px;height:20px;border-radius:6px;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:11px;letter-spacing:0}
+.grid{display:grid;grid-template-columns:5fr 7fr;gap:20px}
+#drop{border:2px dashed #c3cde0;border-radius:16px;padding:26px 18px;text-align:center;color:var(--mut);cursor:pointer;transition:.15s;background:linear-gradient(180deg,#fafbff,#f3f5fd);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:170px}
+#drop:hover,#drop.over{border-color:var(--acc);background:#eef2ff}
+#drop .ic{font-size:30px;margin-bottom:6px}#drop b{color:var(--ink);font-size:15px;display:block;margin-bottom:3px}#drop .sub{font-size:12.5px}
+#thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#000;margin-bottom:8px;display:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.spin{display:none;width:24px;height:24px;border:3px solid #c7d2fe;border-top-color:var(--acc);border-radius:50%;animation:s .8s linear infinite;margin:0 auto 8px}
+.loading .spin{display:block}.loading .ic{display:none}@keyframes s{to{transform:rotate(360deg)}}
+.badge{display:inline-flex;align-items:center;gap:9px;padding:8px 16px;border-radius:99px;font-weight:700;font-size:21px}
+.badge i{width:10px;height:10px;border-radius:50%;background:currentColor}
+.k0{color:#047857;background:#d1fae5}.k1{color:#b45309;background:#fef3c7}.k2{color:#b91c1c;background:#fee2e2}
+.conf{margin:12px 0 4px;color:var(--mut);font-size:13.5px}.conf b{color:var(--ink)}
+.review{display:none;margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:12.5px;line-height:1.45}
+.gwrap{display:flex;justify-content:center;margin:16px 0 4px;position:relative}
+.gwrap svg{width:230px;height:130px;overflow:visible}
+.gval{position:absolute;bottom:2px;text-align:center}.gval b{font-size:30px;letter-spacing:-1px;display:block;line-height:1}.gval span{font-size:11.5px;color:var(--mut)}
+.glab{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);width:230px;margin:2px auto 14px}
+.bar{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:13px}.bar span:first-child{width:100px;color:var(--mut)}.bar span:last-child{width:48px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.track{flex:1;height:10px;background:#eef1f7;border-radius:6px;overflow:hidden}.fill{height:100%;border-radius:6px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.viewer{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:1;cursor:zoom-in}
+.viewer.z{cursor:zoom-out}
+.viewer .stack{position:absolute;inset:0;transition:transform .25s;transform-origin:50% 50%}
+.viewer img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+#heat{opacity:.85}
+.chip{position:absolute;top:10px;left:10px;background:rgba(11,18,48,.7);color:#fff;font-size:11px;padding:4px 9px;border-radius:99px;backdrop-filter:blur(4px)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ctrl{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:12.5px;color:var(--mut)}
+.ctrl input[type=range]{flex:1;accent-color:var(--acc)}.ctrl b{width:38px;text-align:right;color:var(--ink)}
+.legend{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--mut);margin-top:12px}
+.legend div{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#00007f,#00bfff,#7fff7f,#ffbf00,#7f0000)}
+.how{margin-top:14px;padding:12px 14px;background:#f4f6ff;border-radius:12px;font-size:12.5px;color:#3b4a6b;line-height:1.55}
+.how ul{margin:8px 0 8px;padding-left:18px}.how li{margin-bottom:5px}.how li b{color:var(--ink)}.how-note{display:block;color:var(--mut);font-size:11.5px}
+.empty{text-align:center;color:var(--mut);padding:26px 10px;font-size:13.5px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.kpi div{background:linear-gradient(180deg,#f7f8ff,#eef1fb);border:1px solid var(--line);border-radius:14px;padding:15px 16px;font-size:12.5px;color:var(--mut)}
+.kpi b{display:block;font-size:28px;color:var(--acc);margin-bottom:2px;letter-spacing:-.5px}
+table{border-collapse:separate;border-spacing:0;font-size:13px;width:100%;overflow:hidden;border:1px solid var(--line);border-radius:12px}
+td,th{border-bottom:1px solid var(--line);padding:9px 12px;text-align:right}th{background:#f7f8fc;color:var(--mut);font-weight:600;font-size:12px}
+tr:last-child td{border-bottom:0}th:first-child,td:first-child{text-align:left}td:first-child{font-weight:600}
+.sec{margin:26px 0 10px}.mut{color:var(--mut);font-size:12.5px}.hidden{display:none}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 30px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#7f1d1d;color:#fff;padding:11px 18px;border-radius:10px;font-size:13.5px;box-shadow:var(--sh);opacity:0;pointer-events:none;transition:.25s}
+#toast.show{opacity:1}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+@media(max-width:760px){body{flex-direction:column}aside{width:100%;height:auto;position:static;flex-direction:row;align-items:center;padding:12px 16px;gap:10px}.brand{padding:0}.side-note,.brand small{display:none}aside nav{display:flex;margin-left:auto}aside nav button{margin:0;padding:8px 10px;font-size:13px}.top,main{padding-left:16px;padding-right:16px}</style></head><body>
+<aside>
+ <div class="brand"><div class="logo"><svg viewBox="0 0 24 24"><path d="M9 4.5a3 3 0 0 0-3 3 3 3 0 0 0-2 2.8 3 3 0 0 0 1 2.4A3 3 0 0 0 6 17a3 3 0 0 0 3 2.5 2.5 2.5 0 0 0 3-1V5.5a2.5 2.5 0 0 0-3-1z"/><path d="M15 4.5a3 3 0 0 1 3 3 3 3 0 0 1 2 2.8 3 3 0 0 1-1 2.4A3 3 0 0 1 18 17a3 3 0 0 1-3 2.5 2.5 2.5 0 0 1-3-1"/></svg></div><div><b>NeuroScreen</b><small>Brain MRI screening</small></div></div>
+ <div class="navlbl">Workspace</div>
+ <nav><button id="t1" class="on" onclick="tab(1)"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.5"/></svg>Screen a scan</button><button id="t2" onclick="tab(2)"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Model metrics</button></nav>
+ <div class="side-note"><b>Research prototype</b>ResNet18 with Grad-CAM, trained on OASIS with a subject-level split.</div>
+</aside>
+<div class="wrap">
+<div class="top"><div><h1 id="title">Scan report</h1><p id="subtitle">Upload an MRI slice to get a screening result and an explanation.</p></div>
+ <div class="meta"><span>Study <b id="mStudy">New</b></span><span>Model <b>ResNet18</b></span><span>Date <b id="mDate"></b></span></div></div>
 <main>
 <section id="p1">
- <div class="card"><h2>Upload an MRI slice</h2>
-  <div id="drop">Drop a brain MRI slice here (PNG or JPG), or click to choose<input id="f" type="file" accept="image/*" hidden></div></div>
+ <div class="card"><h2><span class="n">1</span>Upload an MRI slice</h2>
+  <div>
+   <div id="drop"><div class="spin"></div><img id="thumb" alt=""><div class="ic">⬆️</div><b id="dt">Drop a brain MRI slice here, or click to choose</b><div class="sub" id="ds">PNG or JPG, axial slice. Use a middle slice, not the first or last ones.</div><input id="f" type="file" accept="image/*" hidden></div>
+  </div></div>
  <div id="res" class="hidden"><div class="grid">
-  <div class="card"><h2>Result</h2><div class="big" id="pred"></div><div class="mut" id="conf"></div><p><span class="pill" id="imp"></span></p><div id="bars"></div></div>
-  <div class="card"><h2>Grad-CAM explanation</h2><div class="grid"><div><img id="orig"><div class="mut">Input</div></div><div><img id="heat"><div class="mut">Regions driving the prediction</div></div></div></div>
+  <div class="card"><h2><span class="n">2</span>Result</h2>
+   <span class="badge" id="pred"><i></i><span id="pn"></span></span>
+   <div class="conf" id="conf"></div>
+   <div class="review" id="rev">Low confidence. The model is unsure about this slice, so this result needs clinician review. Try a neighbouring slice from the middle of the scan.</div>
+   <div class="gwrap"><svg viewBox="0 0 230 130"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#10b981"/><stop offset=".5" stop-color="#f59e0b"/><stop offset="1" stop-color="#ef4444"/></linearGradient></defs>
+    <path d="M20 115 A95 95 0 0 1 210 115" fill="none" stroke="#eef1f7" stroke-width="16" stroke-linecap="round"/>
+    <path id="garc" d="M20 115 A95 95 0 0 1 210 115" fill="none" stroke="url(#gg)" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/></svg>
+    <div class="gval"><b id="imp">0%</b><span>probability of impairment</span></div></div>
+   <div class="glab"><span>Healthy</span><span>Impaired</span></div>
+   <h2 style="margin-top:6px">Class probabilities</h2><div id="bars"></div></div>
+  <div class="card"><h2><span class="n">3</span>Grad-CAM explanation</h2>
+   <div class="two">
+    <div><div class="viewer" id="v1"><div class="stack"><img id="orig" alt="Input MRI slice"></div><span class="chip">Input</span></div></div>
+    <div><div class="viewer" id="v2"><div class="stack"><img id="base" alt=""><img id="heat" alt="Grad-CAM overlay"></div><span class="chip">Grad-CAM</span></div></div>
+   </div>
+   <div class="ctrl"><span>Overlay</span><input id="op" type="range" min="0" max="100" value="85"><b id="opv">85%</b></div>
+   <div class="legend"><span>Low influence</span><div></div><span>High influence</span></div>
+   <div class="how"><b>Observations from this slice</b>
+    <ul id="obs"></ul>
+    <span class="how-note" id="obsnote"></span></div></div>
  </div></div>
 </section>
-<section id="p2" class="hidden"><div class="card"><h2>Held-out test performance</h2><div id="m">Loading...</div></div></section>
+<section id="p2" class="hidden"><div class="card"><h2>Held-out test performance</h2><div id="m" class="empty">Loading...</div></div></section>
 </main>
+<footer>Screening aid, not a diagnosis. Research prototype, not for clinical use.</footer>
+</div>
+<div id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
-function tab(n){for(const i of [1,2]){$('p'+i).classList.toggle('hidden',i!==n);$('t'+i).classList.toggle('on',i===n)}if(n===2)loadMetrics()}
+const COL=['var(--c0)','var(--c1)','var(--c2)'];
+$('mDate').textContent=new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+function tab(n){for(const i of [1,2]){$('p'+i).classList.toggle('hidden',i!==n);$('t'+i).classList.toggle('on',i===n)}
+ $('title').textContent=n===1?'Scan report':'Model performance';
+ $('subtitle').textContent=n===1?'Upload an MRI slice to get a screening result and an explanation.':'How the model did on subjects it never saw during training.';
+ if(n===2)loadMetrics()}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),4000)}
 const drop=$('drop'),f=$('f');drop.onclick=()=>f.click();
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');send(e.dataTransfer.files[0])};f.onchange=()=>send(f.files[0]);
-async function send(file){if(!file)return;drop.textContent='Analysing...';const fd=new FormData();fd.append('file',file);
- const r=await fetch('/predict',{method:'POST',body:fd});drop.textContent='Drop another slice, or click to choose';
- if(!r.ok){alert((await r.json()).detail);return}const d=await r.json();
- $('res').classList.remove('hidden');$('pred').textContent=d.prediction;$('conf').textContent='Confidence '+(d.confidence*100).toFixed(1)+'%';
- $('imp').textContent='Probability of impairment: '+(d.impaired_probability*100).toFixed(1)+'%';
- $('orig').src='data:image/png;base64,'+d.input_png_base64;$('heat').src='data:image/png;base64,'+d.heatmap_png_base64;
- $('bars').innerHTML=Object.entries(d.probabilities).map(([k,v])=>`<div class="bar"><span>${k}</span><div class="track"><div class="fill" style="width:${v*100}%"></div></div><span>${(v*100).toFixed(1)}%</span></div>`).join('')}
-async function loadMetrics(){const r=await fetch('/metrics');if(!r.ok){$('m').textContent='No metrics yet.';return}const d=await r.json(),s=d.test_slice,u=d.test_subject,L=d.labels;
- const cm=s.confusion.map((row,i)=>`<tr><td>${L[i]}</td>${row.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('');
+function setOp(v){$('heat').style.opacity=v/100;$('opv').textContent=v+'%'}
+$('op').oninput=e=>setOp(e.target.value);
+for(const id of ['v1','v2'])$(id).onclick=()=>{for(const j of ['v1','v2']){const v=$(j);v.classList.toggle('z');v.firstElementChild.style.transform=v.classList.contains('z')?'scale(2)':''}};
+
+function observe(d){const A=d.analysis;if(!A)return {items:['No analysis values were returned by the API.'],note:''};
+ const pc=v=>(v*100).toFixed(0)+'%',[cx,cy]=A.centroid_xy,[px,py]=A.peak_xy;
+ const h=cx<.4?'left':cx>.6?'right':'central',v=cy<.4?'upper':cy>.6?'lower':'middle';
+ const where=(h==='central'&&v==='middle')?'the centre of the slice':(h==='central'?'the '+v+' centre':'the '+v+' '+h+' part')+' of the slice';
+ const sp=A.spread_area_frac,spw=sp<.15?'focal':sp<.35?'moderately spread':'diffuse';
+ const L=Object.entries(d.probabilities).sort((a,b)=>b[1]-a[1]),m=A.prob_margin;
+ const items=[
+  `<b>Location:</b> influence is centred in ${where} (centroid ${pc(cx)} across, ${pc(cy)} down). The single strongest point is at ${pc(px)} across, ${pc(py)} down.`,
+  `<b>Concentration:</b> ${pc(A.high_frac_of_tissue)} of the brain-tissue area is high influence (map value at or above ${A.thresholds.high}).`,
+  `<b>Tissue vs background:</b> ${pc(A.influence_on_tissue)} of the total influence lies on brain tissue and ${pc(1-A.influence_on_tissue)} on background.`,
+  `<b>Spread:</b> ${spw}. ${pc(sp)} of the slice is at or above ${A.thresholds.spread} influence.`,
+  `<b>Prediction margin:</b> ${L[0][0]} leads ${L[1][0]} by ${(m*100).toFixed(1)} points (${(L[0][1]*100).toFixed(1)}% vs ${(L[1][1]*100).toFixed(1)}%), ${m<.2?'a narrow margin':m<.5?'a moderate margin':'a clear margin'}.`];
+ return {items,note:`Values are relative to this slice (the map is scaled 0 to 1 per image). Left, right, upper and lower refer to the image, and brain tissue means pixels above grey level ${A.thresholds.tissue_min_gray}. No anatomical structures are identified, because the map is not registered to an atlas. Not a diagnosis.`}}
+async function send(file){if(!file)return;
+ const th=$('thumb');th.src=URL.createObjectURL(file);th.style.display='block';
+ drop.classList.add('loading');$('dt').textContent='Analysing '+file.name+'...';
+ const fd=new FormData();fd.append('file',file);let r;
+ try{r=await fetch('/predict',{method:'POST',body:fd})}catch(e){r=null}
+ drop.classList.remove('loading');$('dt').textContent='Drop another slice, or click to choose';$('ds').textContent='';
+ if(!r||!r.ok){toast(r?((await r.json()).detail||'Prediction failed'):'Could not reach the API');return}
+ const d=await r.json(),L=Object.keys(d.probabilities),k=Math.max(0,L.indexOf(d.prediction));
+ $('mStudy').textContent=file.name.replace(/\.[^.]+$/,'').slice(0,22);
+ $('res').classList.remove('hidden');$('pn').textContent=d.prediction;$('pred').className='badge k'+k;
+ $('conf').innerHTML='Model confidence <b>'+(d.confidence*100).toFixed(1)+'%</b>';
+ $('rev').style.display=d.confidence<.6?'block':'none';
+ $('imp').textContent=(d.impaired_probability*100).toFixed(0)+'%';
+ $('garc').setAttribute('stroke-dasharray',(d.impaired_probability*100)+' 100');
+ const inp='data:image/png;base64,'+d.input_png_base64;$('orig').src=inp;$('base').src=inp;$('heat').src='data:image/png;base64,'+d.heatmap_png_base64;setOp($('op').value);
+ const ob=observe(d);$('obs').innerHTML=ob.items.map(t=>'<li>'+t+'</li>').join('');$('obsnote').textContent=ob.note;
+ $('bars').innerHTML=Object.entries(d.probabilities).map(([n,v],i)=>`<div class="bar"><span>${n}</span><div class="track"><div class="fill" style="width:${v*100}%;background:${COL[i]}"></div></div><span>${(v*100).toFixed(1)}%</span></div>`).join('');
+ $('res').scrollIntoView({behavior:'smooth',block:'start'})}
+async function loadMetrics(){const r=await fetch('/metrics');if(!r.ok){$('m').textContent='No metrics yet. Run src/train_baseline.py first.';return}
+ const d=await r.json(),s=d.test_slice,u=d.test_subject,L=d.labels;$('m').className='';
+ const mx=Math.max(...s.confusion.flat());
+ const cm=s.confusion.map((row,i)=>`<tr><td>${L[i]}</td>${row.map((x,j)=>`<td style="background:rgba(${i===j?'5,150,105':'239,68,68'},${(x/mx*(i===j?.45:.5)).toFixed(2)})">${x}</td>`).join('')}</tr>`).join('');
  const rep=['NonDemented','VeryMild','Mild-Moderate'].map((k,i)=>{const q=s.report[k];return `<tr><td>${L[i]}</td><td>${q.precision.toFixed(2)}</td><td>${q.recall.toFixed(2)}</td><td>${q['f1-score'].toFixed(2)}</td><td>${q.support}</td></tr>`}).join('');
- $('m').innerHTML=`<div class="kpi"><div><b>${(s.accuracy*100).toFixed(1)}%</b>slice accuracy</div><div><b>${s.binary_auc_impaired_vs_non.toFixed(3)}</b>slice ROC-AUC (impaired vs not)</div><div><b>${(u.accuracy*100).toFixed(1)}%</b>subject accuracy (${u.n} subjects)</div><div><b>${u.binary_auc.toFixed(3)}</b>subject ROC-AUC</div></div>
- <h2 style="margin-top:22px">Per-class (slice level)</h2><table><tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1</th><th>Support</th></tr>${rep}</table>
- <h2 style="margin-top:22px">Confusion matrix (rows true, columns predicted)</h2><table><tr><th></th>${L.map(x=>`<th>${x}</th>`).join('')}</tr>${cm}</table>
- <p class="mut">Subject-level split: no subject appears in more than one of train, validation and test. Mild and Moderate are reported together because the dataset has only 2 Moderate subjects. Mild-Moderate has 5 test subjects, so its figures are noisy.</p>`}
+ $('m').innerHTML=`<div class="kpi"><div><b>${(s.accuracy*100).toFixed(1)}%</b>Slice accuracy</div><div><b>${s.binary_auc_impaired_vs_non.toFixed(3)}</b>Slice ROC-AUC (impaired vs not)</div><div><b>${(u.accuracy*100).toFixed(1)}%</b>Subject accuracy (${u.n} subjects)</div><div><b>${u.binary_auc.toFixed(3)}</b>Subject ROC-AUC</div></div>
+ <h2 class="sec">Per-class (slice level)</h2><table><tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1</th><th>Support</th></tr>${rep}</table>
+ <h2 class="sec">Confusion matrix (rows true, columns predicted)</h2><table><tr><th></th>${L.map(x=>`<th>${x}</th>`).join('')}</tr>${cm}</table>
+ <p class="mut" style="margin-top:14px">Subject-level split: no subject appears in more than one of train, validation and test. Mild and Moderate are reported together because the dataset has only 2 Moderate subjects. Mild-Moderate has 5 test subjects, so its figures are noisy.</p>`}
 </script></body></html>

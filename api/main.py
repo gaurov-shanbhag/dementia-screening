@@ -11,8 +11,10 @@ from matplotlib import cm
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
+sys.path.insert(0, os.path.join(ROOT, "api"))
 from train_baseline import make_model, prep, to_reported, C  # noqa: E402
 from gradcam import GradCAM  # noqa: E402
+from analysis import analyze_cam  # noqa: E402
 
 LABELS = ["NonDemented", "Very Mild", "Mild-Moderate"]
 SIZE = 128
@@ -63,6 +65,7 @@ async def predict(file: UploadFile = File(...)):
             "probabilities": {LABELS[i]: float(probs[i]) for i in range(len(LABELS))},
             "impaired_probability": float(1 - probs[0]),
             "heatmap_png_base64": to_png_b64(overlay), "input_png_base64": to_png_b64(g),
+            "analysis": analyze_cam(cam, g, probs),
             "disclaimer": "Screening aid, not a diagnosis."}
 
 app.mount("/", StaticFiles(directory=os.path.join(ROOT, "dashboard"), html=True), name="dashboard")
