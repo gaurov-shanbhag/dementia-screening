@@ -68,4 +68,5 @@ async def predict(file: UploadFile = File(...)):
             "analysis": analyze_cam(cam, g, probs),
             "disclaimer": "Screening aid, not a diagnosis."}
 
+app.mount("/figures", StaticFiles(directory=os.path.join(ROOT, "docs", "figures")), name="figures")
 app.mount("/", StaticFiles(directory=os.path.join(ROOT, "dashboard"), html=True), name="dashboard")
